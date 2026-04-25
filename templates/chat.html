@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}{{ room.name }}{% endblock %}
+
+{% block content %}
+<div class="chat-container">
+
+    <div class="chat-header">
+        <a href="/rooms/" class="back-btn">← Back</a>
+        <h2># {{ room.name }}</h2>
+    </div>
+
+    <div class="chat-messages" id="messages">
+        {% for msg in messages %}
+            <div class="message">
+                <span class="msg-user">{{ msg.user.username }}</span>
+                <span class="msg-time">{{ msg.created_at.strftime("%H:%M") }}</span>
+                <p class="msg-content">{{ msg.content }}</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="chat-input">
+        <input type="text" id="messageInput" placeholder="Type a message..." autocomplete="off" />
+        <button onclick="sendMessage()" class="btn">Send</button>
+    </div>
+
+</div>
+
+<script>
+    const roomId = {{ room.id }};
+    const username = "{{ user.username }}";
+
+    // Connect to WebSocket
+    const ws = new WebSocket(`ws://localhost:8080/chat/ws/${roomId}?token={{ token }}`);
+
+    // Scroll to bottom on load
+    const messagesDiv = document.getElementById("messages");
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+    // Receive messages
+    ws.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+        const div = document.createElement("div");
+        div.classList.add("message");
+        div.innerHTML = `
+            <span class="msg-user">${data.username}</span>
+            <span class="msg-time">${data.time}</span>
+            <p class="msg-content">${data.content}</p>
+        `;
+        messagesDiv.appendChild(div);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    };
+
+    // Send message
+    function sendMessage() {
+        const input = document.getElementById("messageInput");
+        const content = input.value.trim();
+        if (content === "") return;
+
+        ws.send(JSON.stringify({ content: content }));
+        input.value = "";
+    }
+
+    // Send on Enter key
+    document.getElementById("messageInput").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") sendMessage();
+    });
+</script>
+{% endblock %}

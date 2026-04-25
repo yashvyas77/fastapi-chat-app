@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Chat Rooms{% endblock %}
+
+{% block content %}
+<div class="rooms-container">
+    <div class="rooms-header">
+        <h2>💬 Chat Rooms</h2>
+
+        <form method="post" action="/rooms/create" class="create-room-form">
+            <input type="text" name="name" placeholder="Room name" required />
+            <input type="text" name="description" placeholder="Description (optional)" />
+            <button type="submit" class="btn">+ Create Room</button>
+        </form>
+    </div>
+
+    {% if rooms %}
+        <div class="rooms-grid">
+            {% for room in rooms %}
+                <a href="/chat/{{ room.id }}" class="room-card">
+                    <h3># {{ room.name }}</h3>
+                    <p>{{ room.description or "No description" }}</p>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>No rooms yet. Create one above! 👆</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
